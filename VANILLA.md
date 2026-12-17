@@ -19,8 +19,11 @@ light is being used by another app”).
 * Camera / flashlight / MTK cam / imgsensor / LED drivers are untouched:
   `CONFIG_MTK_S96818_CAMERA=y`, `CONFIG_MTK_IMGSENSOR=y`,
   `CONFIG_MTK_FLASHLIGHT=y` (OCP8111), `CONFIG_LEDS_CLASS=y`.
-  Wi-Fi/BT/GPS: `CONFIG_MTK_COMBO=y` (CONSYS_6768, `CONFIG_MTK_COMBO_WIFI=y`;
-  BT uses the MTK combo driver, upstream `CONFIG_BT` is off in stock config).
+* Wi-Fi: `CONFIG_MTK_COMBO=y` (CONSYS_6768) with `CONFIG_MTK_COMBO_WIFI=y` —
+  the same as stock. BT: note that **both `CONFIG_BT` and
+  `CONFIG_MTK_COMBO_BT` are disabled in this defconfig** (identical to
+  `a05m-stock_defconfig`) — any BT behaviour you see is stock config
+  behaviour, unchanged by the vanilla build.
 
 ## Toolchain
 
@@ -89,4 +92,5 @@ After flashing, verify:
   “Can't turn on flashlight because the light is being used by another app”;
 * note Wi-Fi / BT state if easy.
 
-`uname -r` should read `4.19.325-Miez12208-VANILLA-cam-test`.
+`uname -r` should read `4.19.325-st5-Miez12208-VANILLA-cam-test`
+(`-st5` comes from the tree's `localversion-st`).
