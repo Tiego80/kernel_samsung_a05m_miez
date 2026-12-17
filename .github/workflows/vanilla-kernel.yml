@@ -1,0 +1,49 @@
+name: Vanilla kernel (A05m cam-test)
+
+# Phase-1 VANILLA build for Samsung Galaxy A05m (SM-A055F / MT6768 / 4.19):
+# zero root (no KernelSU/SukiSU/SUSFS/KPM), stock-derived config, to validate
+# camera + flashlight on G85-JDM/rsuntk-derived trees.
+
+on:
+  workflow_dispatch:
+  push:
+
+env:
+  ARTIFACT: samsung-a05m-Miez12208-VANILLA-cam-test
+
+jobs:
+  build:
+    name: Build vanilla Image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bison flex bc libssl-dev zip
+
+      - name: Fetch Android clang 11.0.1 (build 6443078, based on r383902)
+        run: |
+          git clone --depth=1 \
+            https://github.com/crdroidandroid/android_prebuilts_clang_host_linux-x86_clang-6443078 \
+            "$HOME/clang-r383902"
+          "$HOME/clang-r383902/bin/clang" --version
+
+      - name: Build vanilla kernel (rsuntk-a05m_defconfig + vanilla.config)
+        run: |
+          export PATH="$HOME/clang-r383902/bin:$PATH"
+          bash build_vanilla.sh
+
+      - name: Show build-info
+        run: cat out/dist/build-info.txt
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT }}
+          path: out/dist/
+          if-no-files-found: error
